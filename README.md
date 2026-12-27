@@ -23,6 +23,7 @@ YOASOBIのディスコグラフィ・軌跡をまとめたファンメイドの�
 
 - **静的 HTML / CSS / JavaScript** — ビルドツール・フレームワーク不使用
 - **`data.js`** — シングル・EP・ライブ・プロフィールの全データを一元管理
+- **`common.js`** — 複数ページで使う画面部品（モーダル・絞り込みボタン・ラベルと値の組）
 - **ジャケット画像** — Wikipedia の `Special:FilePath` リダイレクト経由で取得
 - **地図表示** — [Leaflet](https://leafletjs.com/)（lives.html）
 - **`api/feed.js`** — Vercel サーバーレス関数（Google News RSS を取得し、`articles.html` の「最新ニュース」に表示。30分キャッシュ）

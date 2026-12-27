@@ -184,7 +184,10 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="common.js"></script>
 <script>
+  const epStat = (label, value) =>
+    labelValue({ item:'ep-stat', label:'ep-stat-label', value:'ep-stat-value' }, label, value);
   const grid = document.getElementById('epsGrid');
   const seriesGroups = [
     { label:'THE BOOK Series', items: DATA.eps.filter(e=>e.series&&e.series.startsWith('THE BOOK')) },
@@ -234,22 +237,10 @@
             </div>
             <div class="ep-full-date">${ep.date} &nbsp;·&nbsp; ${ep.label}</div>
             <div class="ep-stats-row">
-              <div class="ep-stat">
-                <span class="ep-stat-label">Catalog</span>
-                <span class="ep-stat-value">${ep.catalog}</span>
-              </div>
-              <div class="ep-stat">
-                <span class="ep-stat-label">Sales</span>
-                <span class="ep-stat-value">${ep.sales}</span>
-              </div>
-              <div class="ep-stat">
-                <span class="ep-stat-label">Certification</span>
-                <span class="ep-stat-value">${ep.cert}</span>
-              </div>
-              <div class="ep-stat">
-                <span class="ep-stat-label">Chart Peak</span>
-                <span class="ep-stat-value">${ep.chart}</span>
-              </div>
+              ${epStat('Catalog', ep.catalog)}
+              ${epStat('Sales', ep.sales)}
+              ${epStat('Certification', ep.cert)}
+              ${epStat('Chart Peak', ep.chart)}
             </div>
           </div>
         </div>

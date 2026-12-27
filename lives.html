@@ -257,6 +257,7 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="common.js"></script>
 <script>
   /* ===== LEAFLET MAP ===== */
   const map = L.map('liveMap', { zoomControl: true, scrollWheelZoom: false })
@@ -282,10 +283,13 @@
     });
   }
 
-  const iconDom    = makeIcon('#c41960', false);
-  const iconOvs    = makeIcon('#2244ff', false);
-  const iconFest   = makeIcon('#2dd4bf', false);
-  const iconUpcome = makeIcon('#e05080', true);
+  // 会場の種別 → 地図アイコン（色は凡例と同じ）
+  const VENUE_ICONS = {
+    dom:      makeIcon('#c41960', false),
+    ovs:      makeIcon('#2244ff', false),
+    fest:     makeIcon('#2dd4bf', false),
+    upcoming: makeIcon('#e05080', true),
+  };
 
   const venues = [
     // 国内公演
@@ -337,9 +341,7 @@
   ];
 
   venues.forEach(v => {
-    const icon = v.type==='upcoming' ? iconUpcome
-                : v.type==='fest' ? iconFest
-                : v.type==='dom' ? iconDom : iconOvs;
+    const icon = VENUE_ICONS[v.type] || VENUE_ICONS.ovs;
     L.marker([v.lat, v.lng], { icon })
       .addTo(map)
       .bindPopup(`
@@ -351,10 +353,13 @@
 
   const lives = DATA.lives;
 
+  const tourStat = (label, value) =>
+    labelValue({ item:'tour-stat', label:'tour-stat-label', value:'tour-stat-val' }, label, value);
+  const venueChips = venues => venues.map(v => `<span class="venue-chip">${v}</span>`).join('');
+
   /* ===== UPCOMING ===== */
   const ug = document.getElementById('upcomingGrid');
   lives.upcoming.forEach(t => {
-    const venues = t.venues.map(v => `<span class="venue-chip">${v}</span>`).join('');
     ug.innerHTML += `
       <div class="tour-card highlight" style="border-color:rgba(255,77,151,0.4);">
         <div class="tour-card-header">
@@ -369,21 +374,12 @@
           </div>
         </div>
         <div class="tour-stats-row">
-          <div class="tour-stat">
-            <span class="tour-stat-label">Period</span>
-            <span class="tour-stat-val">${t.period}</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">公演数</span>
-            <span class="tour-stat-val">${t.shows}公演</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">Region</span>
-            <span class="tour-stat-val">${t.region}</span>
-          </div>
+          ${tourStat('Period', t.period)}
+          ${tourStat('公演数', `${t.shows}公演`)}
+          ${tourStat('Region', t.region)}
         </div>
         <div class="tour-card-body">
-          <div class="tour-venues">${venues}</div>
+          <div class="tour-venues">${venueChips(t.venues)}</div>
           <div class="tour-note">${t.note}</div>
         </div>
       </div>
@@ -412,19 +408,22 @@
   });
 
   /* ===== ツアー ===== */
+  const tourTag = (cls, text) => `<span class="tour-tag ${cls}">${text}</span>`;
+  const REGION_TAGS = {
+    '国内':   tourTag('tag-domestic', '国内'),
+    'アジア': tourTag('tag-asia', 'Asia'),
+    '北米':   tourTag('tag-overseas', '北米'),
+    '欧州':   tourTag('tag-overseas', '欧州'),
+  };
   const regionTag = r => {
-    if(r==='国内') return `<span class="tour-tag tag-domestic">国内</span>`;
-    if(r==='アジア') return `<span class="tour-tag tag-asia">Asia</span>`;
-    if(r==='北米') return `<span class="tour-tag tag-overseas">北米</span>`;
-    if(r==='欧州') return `<span class="tour-tag tag-overseas">欧州</span>`;
-    if(r.includes('欧米')) return `<span class="tour-tag tag-overseas">欧米</span><span class="tour-tag tag-asia">Asia</span>`;
-    return `<span class="tour-tag tag-asia">${r}</span>`;
+    if (REGION_TAGS[r]) return REGION_TAGS[r];
+    if (r.includes('欧米')) return tourTag('tag-overseas', '欧米') + tourTag('tag-asia', 'Asia');
+    return tourTag('tag-asia', r);
   };
   const icons = ['🎪','🌏','🎤','🏟️','🌐','🌍','🚀'];
   const tg = document.getElementById('toursGrid');
   lives.tours.forEach((t, i) => {
     const isUpcoming = t.period.includes('予定');
-    const venues = t.venues.map(v => `<span class="venue-chip">${v}</span>`).join('');
     tg.innerHTML += `
       <div class="tour-card${t.highlight ? ' highlight':''}">
         <div class="tour-card-header">
@@ -440,25 +439,13 @@
           </div>
         </div>
         <div class="tour-stats-row">
-          <div class="tour-stat">
-            <span class="tour-stat-label">Period</span>
-            <span class="tour-stat-val">${t.period}</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">公演数</span>
-            <span class="tour-stat-val">${t.shows}公演</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">動員数</span>
-            <span class="tour-stat-val">${t.attendance}</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">Region</span>
-            <span class="tour-stat-val">${t.region}</span>
-          </div>
+          ${tourStat('Period', t.period)}
+          ${tourStat('公演数', `${t.shows}公演`)}
+          ${tourStat('動員数', t.attendance)}
+          ${tourStat('Region', t.region)}
         </div>
         <div class="tour-card-body">
-          <div class="tour-venues">${venues}</div>
+          <div class="tour-venues">${venueChips(t.venues)}</div>
           <div class="tour-note">${t.note}</div>
         </div>
       </div>
@@ -466,12 +453,8 @@
   });
 
   /* ===== フェス ===== */
-  const regionColor = r => {
-    if(r==='国内') return 'var(--blue-bright)';
-    if(r==='北米') return 'var(--gold)';
-    if(r==='欧州') return 'var(--teal)';
-    return 'var(--rose)';
-  };
+  const REGION_COLORS = { '国内':'var(--blue-bright)', '北米':'var(--gold)', '欧州':'var(--teal)' };
+  const regionColor = r => REGION_COLORS[r] || 'var(--rose)';
   const fg = document.getElementById('festsGrid');
   lives.festivals.forEach(f => {
     fg.innerHTML += `
