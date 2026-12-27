@@ -450,6 +450,14 @@
   const wrap = document.getElementById('profileWrap');
   const p = DATA.profile;
 
+  // 「2000年9月25日」形式の生年月日から、今日時点の満年齢を求める
+  function ageFrom(born) {
+    const [year, month, day] = born.match(/\d+/g).map(Number);
+    const today = new Date();
+    const hadBirthday = today >= new Date(today.getFullYear(), month - 1, day);
+    return today.getFullYear() - year - (hadBirthday ? 0 : 1);
+  }
+
   /* ===== 1. ユニット概要 ===== */
   const unitCard = document.createElement('div');
   unitCard.className = 'unit-card';
@@ -508,7 +516,7 @@
       <div class="member-detail">
         <div class="detail-grid">
           ${detailItem('生年月日', m.born)}
-          ${detailItem('年齢', m.age)}
+          ${detailItem('年齢', `${ageFrom(m.born)}歳`)}
           ${detailItem('出身', m.birthplace)}
           ${detailItem('身長', m.height)}
           ${detailItem('血液型', m.bloodType)}
