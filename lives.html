@@ -257,6 +257,7 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="common.js"></script>
 <script>
   /* ===== LEAFLET MAP ===== */
   const map = L.map('liveMap', { zoomControl: true, scrollWheelZoom: false })
@@ -282,11 +283,15 @@
     });
   }
 
-  const iconDom    = makeIcon('#c41960', false);
-  const iconOvs    = makeIcon('#2244ff', false);
-  const iconFest   = makeIcon('#2dd4bf', false);
-  const iconUpcome = makeIcon('#e05080', true);
+  // 会場の種別 → 地図アイコン（色は凡例と同じ）
+  const VENUE_ICONS = {
+    dom:      makeIcon('#c41960', false),
+    ovs:      makeIcon('#2244ff', false),
+    fest:     makeIcon('#2dd4bf', false),
+    upcoming: makeIcon('#e05080', true),
+  };
 
+  // until（最終公演日）が今日以降の会場は、地図で自動的に「UPCOMING」表示になる
   const venues = [
     // 国内公演
     { lat:35.7057, lng:139.7517, name:'東京ドーム', loc:'東京', date:'2024年11月', type:'dom' },
@@ -312,38 +317,39 @@
     { lat:22.3964, lng:114.1095, name:'Asia Tour 2024–2025（香港）', loc:'香港', date:'2024年12月〜2025年2月', type:'ovs' },
     { lat:25.0330, lng:121.6654, name:'Asia Tour 2024–2025（台北）', loc:'台北, 台湾', date:'2024年12月〜2025年2月', type:'ovs' },
     { lat:37.5665, lng:127.0780, name:'Asia Tour 2024–2025（ソウル）', loc:'ソウル, 韓国', date:'2024年12月〜2025年2月', type:'ovs' },
-    // UPCOMING 北米ツアー 2026夏
-    { lat:45.5088, lng:-73.5540, name:'UPCOMING: OSHEAGA Festival', loc:'モントリオール, カナダ', date:'2026年7月31日', type:'upcoming' },
-    { lat:41.8766, lng:-87.6298, name:'UPCOMING: Lollapalooza 2026', loc:'シカゴ, USA', date:'2026年8月2日', type:'upcoming' },
-    { lat:42.3662, lng:-71.0621, name:'UPCOMING: TD Garden', loc:'ボストン, USA', date:'2026年8月4日', type:'upcoming' },
-    { lat:40.6826, lng:-73.9754, name:'UPCOMING: Barclays Center', loc:'ブルックリン, USA', date:'2026年8月6日', type:'upcoming' },
-    { lat:43.2501, lng:-79.8617, name:'UPCOMING: TD Coliseum', loc:'ハミルトン, カナダ', date:'2026年8月8日', type:'upcoming' },
-    { lat:47.6219, lng:-122.3540, name:'UPCOMING: Climate Pledge Arena', loc:'シアトル, USA', date:'2026年8月12日', type:'upcoming' },
-    { lat:37.7503, lng:-122.2009, name:'UPCOMING: Oakland Arena', loc:'オークランド, USA', date:'2026年8月14日', type:'upcoming' },
-    { lat:34.1122, lng:-118.3390, name:'UPCOMING: Hollywood Bowl', loc:'ロサンゼルス, USA', date:'2026年8月16日', type:'upcoming' },
-    // UPCOMING アジアドームツアー 2026秋冬
+    // 北米ツアー 2026夏
+    { lat:45.5088, lng:-73.5540, name:'OSHEAGA Festival', loc:'モントリオール, カナダ', date:'2026年7月31日', type:'fest', until:'2026-07-31' },
+    { lat:41.8766, lng:-87.6298, name:'Lollapalooza 2026', loc:'シカゴ, USA', date:'2026年8月2日', type:'fest', until:'2026-08-02' },
+    { lat:42.3662, lng:-71.0621, name:'TD Garden', loc:'ボストン, USA', date:'2026年8月4日', type:'ovs', until:'2026-08-04' },
+    { lat:40.6826, lng:-73.9754, name:'Barclays Center', loc:'ブルックリン, USA', date:'2026年8月6日', type:'ovs', until:'2026-08-06' },
+    { lat:43.2501, lng:-79.8617, name:'TD Coliseum', loc:'ハミルトン, カナダ', date:'2026年8月8日', type:'ovs', until:'2026-08-08' },
+    { lat:47.6219, lng:-122.3540, name:'Climate Pledge Arena', loc:'シアトル, USA', date:'2026年8月12日', type:'ovs', until:'2026-08-12' },
+    { lat:37.7503, lng:-122.2009, name:'Oakland Arena', loc:'オークランド, USA', date:'2026年8月14日', type:'ovs', until:'2026-08-14' },
+    { lat:34.1122, lng:-118.3390, name:'Hollywood Bowl', loc:'ロサンゼルス, USA', date:'2026年8月16日', type:'ovs', until:'2026-08-16' },
+    // 超惑星ツアー 国内5大ドーム 2026秋冬
     { lat:34.6732, lng:135.5000, name:'大阪（超惑星 Dome Tour 2026）', loc:'大阪', date:'2026年10月24・25日', type:'dom' },
     { lat:35.1815, lng:136.9066, name:'名古屋（超惑星 Dome Tour 2026）', loc:'名古屋', date:'2026年11月7・8日', type:'dom' },
     { lat:43.0618, lng:141.3545, name:'北海道（超惑星 Dome Tour 2026）', loc:'北海道', date:'2026年11月14・15日', type:'dom' },
     { lat:33.5904, lng:130.4017, name:'福岡（超惑星 Dome Tour 2026）', loc:'福岡', date:'2026年11月28・29日', type:'dom' },
     { lat:35.7057, lng:139.7617, name:'東京（超惑星 Dome Tour 2026）', loc:'東京', date:'2026年12月5・6日', type:'dom' },
-    // UPCOMING 超惑星ツアー 海外（2027）
-    { lat:25.0330, lng:121.5654, name:'UPCOMING: TAIPEI DOME（超惑星）', loc:'台北, 台湾', date:'2027年1月9・10日', type:'upcoming' },
-    { lat:22.3964, lng:114.1095, name:'UPCOMING: ASIAWORLD-ARENA（超惑星）', loc:'香港', date:'2027年1月21・22日', type:'upcoming' },
-    { lat:1.3048,  lng:103.8744, name:'UPCOMING: ナショナルスタジアム（超惑星）', loc:'シンガポール', date:'2027年2月20日', type:'upcoming' },
-    { lat:-37.8217, lng:144.9786, name:'UPCOMING: ROD LAVER ARENA（超惑星）', loc:'メルボルン, オーストラリア', date:'2027年3月17日', type:'upcoming' },
-    { lat:-33.8467, lng:151.0638, name:'UPCOMING: AFTERPAY ARENA（超惑星）', loc:'シドニー, オーストラリア', date:'2027年3月19日', type:'upcoming' },
-    { lat:37.6584, lng:126.8320, name:'UPCOMING: 高陽スタジアム（超惑星ファイナル）', loc:'高陽, 韓国', date:'2027年4月17日', type:'upcoming' },
+    // 超惑星ツアー 海外（2027）
+    { lat:25.0330, lng:121.5654, name:'TAIPEI DOME（超惑星）', loc:'台北, 台湾', date:'2027年1月9・10日', type:'ovs', until:'2027-01-10' },
+    { lat:22.3964, lng:114.1095, name:'ASIAWORLD-ARENA（超惑星）', loc:'香港', date:'2027年1月21・22日', type:'ovs', until:'2027-01-22' },
+    { lat:1.3048,  lng:103.8744, name:'ナショナルスタジアム（超惑星）', loc:'シンガポール', date:'2027年2月20日', type:'ovs', until:'2027-02-20' },
+    { lat:-37.8217, lng:144.9786, name:'ROD LAVER ARENA（超惑星）', loc:'メルボルン, オーストラリア', date:'2027年3月17日', type:'ovs', until:'2027-03-17' },
+    { lat:-33.8467, lng:151.0638, name:'AFTERPAY ARENA（超惑星）', loc:'シドニー, オーストラリア', date:'2027年3月19日', type:'ovs', until:'2027-03-19' },
+    { lat:37.6584, lng:126.8320, name:'高陽スタジアム（超惑星ファイナル）', loc:'高陽, 韓国', date:'2027年4月17日', type:'ovs', until:'2027-04-17' },
   ];
 
+  const isUpcomingVenue = v => Boolean(v.until) && new Date() <= new Date(`${v.until}T23:59:59`);
+
   venues.forEach(v => {
-    const icon = v.type==='upcoming' ? iconUpcome
-                : v.type==='fest' ? iconFest
-                : v.type==='dom' ? iconDom : iconOvs;
+    const upcoming = isUpcomingVenue(v);
+    const icon = upcoming ? VENUE_ICONS.upcoming : (VENUE_ICONS[v.type] || VENUE_ICONS.ovs);
     L.marker([v.lat, v.lng], { icon })
       .addTo(map)
       .bindPopup(`
-        <div class="map-popup-name">${v.name}</div>
+        <div class="map-popup-name">${upcoming ? 'UPCOMING: ' : ''}${v.name}</div>
         <div class="map-popup-loc">📍 ${v.loc}</div>
         <div class="map-popup-date">${v.date}</div>
       `);
@@ -351,10 +357,13 @@
 
   const lives = DATA.lives;
 
+  const tourStat = (label, value) =>
+    labelValue({ item:'tour-stat', label:'tour-stat-label', value:'tour-stat-val' }, label, value);
+  const venueChips = venues => venues.map(v => `<span class="venue-chip">${v}</span>`).join('');
+
   /* ===== UPCOMING ===== */
   const ug = document.getElementById('upcomingGrid');
   lives.upcoming.forEach(t => {
-    const venues = t.venues.map(v => `<span class="venue-chip">${v}</span>`).join('');
     ug.innerHTML += `
       <div class="tour-card highlight" style="border-color:rgba(255,77,151,0.4);">
         <div class="tour-card-header">
@@ -369,21 +378,12 @@
           </div>
         </div>
         <div class="tour-stats-row">
-          <div class="tour-stat">
-            <span class="tour-stat-label">Period</span>
-            <span class="tour-stat-val">${t.period}</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">公演数</span>
-            <span class="tour-stat-val">${t.shows}公演</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">Region</span>
-            <span class="tour-stat-val">${t.region}</span>
-          </div>
+          ${tourStat('Period', t.period)}
+          ${tourStat('公演数', `${t.shows}公演`)}
+          ${tourStat('Region', t.region)}
         </div>
         <div class="tour-card-body">
-          <div class="tour-venues">${venues}</div>
+          <div class="tour-venues">${venueChips(t.venues)}</div>
           <div class="tour-note">${t.note}</div>
         </div>
       </div>
@@ -412,19 +412,22 @@
   });
 
   /* ===== ツアー ===== */
+  const tourTag = (cls, text) => `<span class="tour-tag ${cls}">${text}</span>`;
+  const REGION_TAGS = {
+    '国内':   tourTag('tag-domestic', '国内'),
+    'アジア': tourTag('tag-asia', 'Asia'),
+    '北米':   tourTag('tag-overseas', '北米'),
+    '欧州':   tourTag('tag-overseas', '欧州'),
+  };
   const regionTag = r => {
-    if(r==='国内') return `<span class="tour-tag tag-domestic">国内</span>`;
-    if(r==='アジア') return `<span class="tour-tag tag-asia">Asia</span>`;
-    if(r==='北米') return `<span class="tour-tag tag-overseas">北米</span>`;
-    if(r==='欧州') return `<span class="tour-tag tag-overseas">欧州</span>`;
-    if(r.includes('欧米')) return `<span class="tour-tag tag-overseas">欧米</span><span class="tour-tag tag-asia">Asia</span>`;
-    return `<span class="tour-tag tag-asia">${r}</span>`;
+    if (REGION_TAGS[r]) return REGION_TAGS[r];
+    if (r.includes('欧米')) return tourTag('tag-overseas', '欧米') + tourTag('tag-asia', 'Asia');
+    return tourTag('tag-asia', r);
   };
   const icons = ['🎪','🌏','🎤','🏟️','🌐','🌍','🚀'];
   const tg = document.getElementById('toursGrid');
   lives.tours.forEach((t, i) => {
     const isUpcoming = t.period.includes('予定');
-    const venues = t.venues.map(v => `<span class="venue-chip">${v}</span>`).join('');
     tg.innerHTML += `
       <div class="tour-card${t.highlight ? ' highlight':''}">
         <div class="tour-card-header">
@@ -440,25 +443,13 @@
           </div>
         </div>
         <div class="tour-stats-row">
-          <div class="tour-stat">
-            <span class="tour-stat-label">Period</span>
-            <span class="tour-stat-val">${t.period}</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">公演数</span>
-            <span class="tour-stat-val">${t.shows}公演</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">動員数</span>
-            <span class="tour-stat-val">${t.attendance}</span>
-          </div>
-          <div class="tour-stat">
-            <span class="tour-stat-label">Region</span>
-            <span class="tour-stat-val">${t.region}</span>
-          </div>
+          ${tourStat('Period', t.period)}
+          ${tourStat('公演数', `${t.shows}公演`)}
+          ${tourStat('動員数', t.attendance)}
+          ${tourStat('Region', t.region)}
         </div>
         <div class="tour-card-body">
-          <div class="tour-venues">${venues}</div>
+          <div class="tour-venues">${venueChips(t.venues)}</div>
           <div class="tour-note">${t.note}</div>
         </div>
       </div>
@@ -466,12 +457,8 @@
   });
 
   /* ===== フェス ===== */
-  const regionColor = r => {
-    if(r==='国内') return 'var(--blue-bright)';
-    if(r==='北米') return 'var(--gold)';
-    if(r==='欧州') return 'var(--teal)';
-    return 'var(--rose)';
-  };
+  const REGION_COLORS = { '国内':'var(--blue-bright)', '北米':'var(--gold)', '欧州':'var(--teal)' };
+  const regionColor = r => REGION_COLORS[r] || 'var(--rose)';
   const fg = document.getElementById('festsGrid');
   lives.festivals.forEach(f => {
     fg.innerHTML += `

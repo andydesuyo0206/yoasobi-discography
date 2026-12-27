@@ -208,6 +208,7 @@
   </div>
 </footer>
 
+<script src="common.js"></script>
 <script>
 const ARTICLES = [
   {
@@ -445,13 +446,9 @@ document.getElementById('artSearch').addEventListener('input', e => {
   applyFilter();
 });
 
-document.querySelectorAll('.cat-filter .filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.cat-filter .filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentCat = btn.dataset.cat;
-    applyFilter();
-  });
+setupFilterButtons('.cat-filter .filter-btn', ({ cat }) => {
+  currentCat = cat;
+  applyFilter();
 });
 
 // ===== 最新ニュース（自動更新フィード） =====

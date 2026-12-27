@@ -440,9 +440,23 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="common.js"></script>
 <script>
+  const unitMeta = (label, value) =>
+    labelValue({ item:'unit-meta-item', label:'unit-meta-label', value:'unit-meta-value' }, label, value);
+  const detailItem = (label, value) =>
+    labelValue({ item:'detail-item', label:'detail-key', value:'detail-val' }, label, value);
+
   const wrap = document.getElementById('profileWrap');
   const p = DATA.profile;
+
+  // 「2000年9月25日」形式の生年月日から、今日時点の満年齢を求める
+  function ageFrom(born) {
+    const [year, month, day] = born.match(/\d+/g).map(Number);
+    const today = new Date();
+    const hadBirthday = today >= new Date(today.getFullYear(), month - 1, day);
+    return today.getFullYear() - year - (hadBirthday ? 0 : 1);
+  }
 
   /* ===== 1. ユニット概要 ===== */
   const unitCard = document.createElement('div');
@@ -452,22 +466,10 @@
       <div class="unit-concept">"${p.concept}"</div>
       <p style="font-size:0.85rem;color:var(--muted);">ayase × ikura からなる2人組音楽ユニット</p>
       <div class="unit-meta-row">
-        <div class="unit-meta-item">
-          <span class="unit-meta-label">Debut</span>
-          <span class="unit-meta-value">${p.debut}</span>
-        </div>
-        <div class="unit-meta-item">
-          <span class="unit-meta-label">Label</span>
-          <span class="unit-meta-value">${p.label}</span>
-        </div>
-        <div class="unit-meta-item">
-          <span class="unit-meta-label">Genre</span>
-          <span class="unit-meta-value">J-Pop / Electro-Pop</span>
-        </div>
-        <div class="unit-meta-item">
-          <span class="unit-meta-label">Origin</span>
-          <span class="unit-meta-value">monogatary.com</span>
-        </div>
+        ${unitMeta('Debut', p.debut)}
+        ${unitMeta('Label', p.label)}
+        ${unitMeta('Genre', 'J-Pop / Electro-Pop')}
+        ${unitMeta('Origin', 'monogatary.com')}
       </div>
     </div>
     <div class="unit-card-body">
@@ -513,30 +515,12 @@
       <!-- 右: 詳細 -->
       <div class="member-detail">
         <div class="detail-grid">
-          <div class="detail-item">
-            <span class="detail-key">生年月日</span>
-            <span class="detail-val">${m.born}</span>
-          </div>
-          <div class="detail-item">
-            <span class="detail-key">年齢</span>
-            <span class="detail-val">${m.age}</span>
-          </div>
-          <div class="detail-item">
-            <span class="detail-key">出身</span>
-            <span class="detail-val">${m.birthplace}</span>
-          </div>
-          <div class="detail-item">
-            <span class="detail-key">身長</span>
-            <span class="detail-val">${m.height}</span>
-          </div>
-          <div class="detail-item">
-            <span class="detail-key">血液型</span>
-            <span class="detail-val">${m.bloodType}</span>
-          </div>
-          <div class="detail-item">
-            <span class="detail-key">担当</span>
-            <span class="detail-val">${m.origin}</span>
-          </div>
+          ${detailItem('生年月日', m.born)}
+          ${detailItem('年齢', `${ageFrom(m.born)}歳`)}
+          ${detailItem('出身', m.birthplace)}
+          ${detailItem('身長', m.height)}
+          ${detailItem('血液型', m.bloodType)}
+          ${detailItem('担当', m.origin)}
         </div>
         <p class="member-bio-text">${m.bio}</p>
         <div class="member-solo">${m.solo}</div>
@@ -548,10 +532,7 @@
   wrap.appendChild(membersSection);
 
   /* ===== 3. 主な実績 ===== */
-  const achievOverlay = document.getElementById('achievModalOverlay');
-  const achievClose   = document.getElementById('achievModalClose');
-  achievClose.addEventListener('click', () => { achievOverlay.classList.remove('open'); document.body.style.overflow=''; });
-  achievOverlay.addEventListener('click', e => { if(e.target===achievOverlay){ achievOverlay.classList.remove('open'); document.body.style.overflow=''; }});
+  const achievModal = setupModal('achievModalOverlay', 'achievModalClose');
 
   const achievCard = document.createElement('div');
   achievCard.className = 'achievements-card';
@@ -570,18 +551,13 @@
     item.addEventListener('click', () => {
       document.getElementById('achievTitle').textContent = a.text;
       document.getElementById('achievDetail').textContent = a.detail;
-      achievOverlay.classList.add('open');
-      document.body.style.overflow = 'hidden';
+      achievModal.open();
     });
     achGrid.appendChild(item);
   });
 
   /* ===== 4. タイムライン ===== */
-  const tlOverlay = document.getElementById('tlModalOverlay');
-  const tlClose   = document.getElementById('tlModalClose');
-  tlClose.addEventListener('click', () => { tlOverlay.classList.remove('open'); document.body.style.overflow=''; });
-  tlOverlay.addEventListener('click', e => { if(e.target===tlOverlay){ tlOverlay.classList.remove('open'); document.body.style.overflow=''; }});
-  document.addEventListener('keydown', e => { if(e.key==='Escape') { tlOverlay.classList.remove('open'); document.body.style.overflow=''; }});
+  const tlModal = setupModal('tlModalOverlay', 'tlModalClose', { escape: true });
 
   function openTlModal(t) {
     document.getElementById('tlYear').textContent = t.year;
@@ -598,8 +574,7 @@
         ${topics}
       </div>
     `;
-    tlOverlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    tlModal.open();
   }
 
   const tlCard = document.createElement('div');

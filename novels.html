@@ -232,6 +232,7 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="common.js"></script>
 <script>
 // 原作小説データ（楽曲と紐づけ）
 const NOVELS = [
@@ -543,13 +544,9 @@ document.getElementById('novelSearch').addEventListener('input', e => {
 });
 
 // ソースフィルター
-document.querySelectorAll('#sourceFilter .filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#sourceFilter .filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentSrc = btn.dataset.src;
-    render();
-  });
+setupFilterButtons('#sourceFilter .filter-btn', ({ src }) => {
+  currentSrc = src;
+  render();
 });
 
 render();
